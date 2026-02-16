@@ -1,15 +1,17 @@
-import { db } from "../lib/db"; // Importando o banco
+import { db } from "../lib/db"; 
+import { getServerSession } from "next-auth"; 
 import Link from 'next/link'
-import { Search, ShoppingCart, Zap, Sword, Ghost, ShieldCheck, Gamepad2, ArrowRight, Star, Flame, Globe, ShoppingBag, Tag } from 'lucide-react'
+import { ArrowRight, Star, Flame, Globe, ShoppingBag, Tag, ShieldCheck, Sword, Ghost, Gamepad2 } from 'lucide-react'
+import Navbar from "../components/Navbar"; // IMPORTAMOS A NAVBAR AQUI!
 
-// Garante que a home sempre mostre dados frescos
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  // --- BUSCA OS DADOS REAIS DO BANCO ---
+  const session = await getServerSession();
+
   const products = await db.product.findMany({
-    orderBy: { createdAt: 'desc' }, // Mais recentes primeiro
-    take: 8, // Limita a 8 produtos na home pra não ficar gigante
+    orderBy: { createdAt: 'desc' }, 
+    take: 8, 
     include: { variants: true }
   });
 
@@ -22,46 +24,8 @@ export default async function Home() {
         <div className="absolute bottom-0 right-0 w-[800px] h-[800px] bg-blue-600/5 rounded-full blur-[150px] mix-blend-screen"></div>
       </div>
 
-      {/* --- NAVBAR --- */}
-      <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-[#050505]/80 backdrop-blur-md">
-        <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3 cursor-pointer">
-            <div className="w-10 h-10 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-violet-500/20">
-              <Gamepad2 className="text-white" size={24} />
-            </div>
-            <span className="text-2xl font-bold tracking-tight">
-              Blox<span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-400">Market</span>
-            </span>
-          </div>
-
-          <div className="hidden md:flex flex-1 max-w-lg mx-12">
-            <div className="relative w-full group">
-              <div className="absolute inset-0 bg-gradient-to-r from-violet-600 to-blue-600 rounded-full blur opacity-10 group-focus-within:opacity-30 transition-opacity"></div>
-              <div className="relative bg-[#121212] border border-white/10 rounded-full flex items-center px-4 py-2.5">
-                <Search className="text-gray-500 w-5 h-5 mr-3" />
-                <input
-                  type="text"
-                  placeholder="Search for fruits, accounts, pets..."
-                  className="w-full bg-transparent text-sm text-gray-200 placeholder-gray-600 focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-6">
-            <Link href="/sell" className="hidden sm:flex items-center gap-2 text-sm font-medium text-gray-400 hover:text-white transition-colors">
-              <Zap size={16} className="text-yellow-500" /> Sell Item
-            </Link>
-            <button className="relative p-2 text-gray-400 hover:text-white transition-colors">
-              <ShoppingCart size={22} />
-              <span className="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full"></span>
-            </button>
-            <Link href="/login" className="bg-white text-black hover:bg-gray-200 px-6 py-2 rounded-full font-bold text-sm transition-all shadow-lg shadow-white/5">
-              Sign In
-            </Link>
-          </div>
-        </div>
-      </nav>
+      {/* --- NAVBAR CLIENT COMPONENT --- */}
+      <Navbar session={session} />
 
       {/* --- HERO SECTION --- */}
       <section className="relative pt-32 pb-20 px-4 z-10 overflow-hidden">
@@ -140,7 +104,6 @@ export default async function Home() {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-6 h-auto md:h-[600px]">
-            {/* Card Blox Fruits (Large) */}
             <Link href="/blox-fruits" className="group relative md:row-span-2 rounded-3xl overflow-hidden border border-white/10 cursor-pointer">
               <img 
                 src="https://wallpapers.com/images/hd/blox-fruits-roblox-cool-game-0op0750531580971.jpg" 
@@ -161,7 +124,6 @@ export default async function Home() {
               </div>
             </Link>
 
-            {/* Card Adopt Me */}
             <Link href="/adopt-me" className="group relative rounded-3xl overflow-hidden border border-white/10 cursor-pointer">
                <img 
                  src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1000" 
@@ -178,7 +140,6 @@ export default async function Home() {
                </div>
             </Link>
 
-            {/* Card MM2 */}
             <Link href="/mm2" className="group relative rounded-3xl overflow-hidden border border-white/10 cursor-pointer">
                <img 
                  src="https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1000" 
@@ -195,7 +156,6 @@ export default async function Home() {
                </div>
             </Link>
 
-            {/* Card Other Games */}
             <Link href="/outros" className="md:col-span-2 group relative rounded-3xl overflow-hidden border border-white/10 bg-[#111] flex items-center justify-between p-8 hover:bg-[#151515] transition-colors">
                 <div>
                    <h3 className="text-2xl font-bold text-white mb-2">Other Games</h3>
@@ -211,7 +171,6 @@ export default async function Home() {
 
       {/* --- LIVE LISTINGS (DADOS REAIS DO BANCO) --- */}
       <section className="py-20 bg-[#050505] relative">
-         {/* Background glow for this section */}
          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-violet-600/5 blur-[100px] -z-10"></div>
 
          <div className="container mx-auto px-6">
@@ -236,7 +195,6 @@ export default async function Home() {
                      href={`/product/${product.id}`} 
                      className="group bg-[#0f0f0f] border border-white/5 rounded-3xl overflow-hidden hover:border-violet-500/50 hover:shadow-2xl hover:shadow-violet-900/10 hover:-translate-y-1 transition-all duration-300"
                   >
-                     {/* Imagem */}
                      <div className="h-56 overflow-hidden relative bg-[#111]">
                         <img 
                         src={product.image || "/placeholder.png"} 
@@ -248,7 +206,6 @@ export default async function Home() {
                         </div>
                      </div>
 
-                     {/* Conteúdo */}
                      <div className="p-5">
                         <div className="flex items-center gap-2 mb-3">
                         <span className="text-[10px] font-black text-violet-300 uppercase bg-violet-500/10 px-2 py-1 rounded border border-violet-500/20">
@@ -262,7 +219,7 @@ export default async function Home() {
                         <div>
                            <p className="text-[10px] text-gray-500 uppercase font-bold">Starting at</p>
                            <p className="text-xl font-black text-green-400">
-                              ${product.price.toFixed(2)}
+                              R$ {product.price.toFixed(2)}
                            </p>
                         </div>
                         <div className="bg-white text-black p-2.5 rounded-full group-hover:bg-violet-600 group-hover:text-white transition-all shadow-lg">
@@ -274,7 +231,6 @@ export default async function Home() {
                   ))}
                </div>
             ) : (
-               /* EMPTY STATE */
                <div className="text-center py-20 border-2 border-dashed border-white/10 rounded-3xl bg-white/5">
                   <Gamepad2 size={48} className="text-gray-600 mx-auto mb-4" />
                   <h3 className="text-xl font-bold text-white">No items found</h3>
